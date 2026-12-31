@@ -1,0 +1,10 @@
+{
+  "name": "show-tracker",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "st.lnknite.eu.org", "custom_domain": true }],
+  "triggers": { "crons": ["0 */6 * * *"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "show-tracker", "database_id": "46314acf-a10d-446e-a520-b35f94bb7ff8" }
+  ]
+}
