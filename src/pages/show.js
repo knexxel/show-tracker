@@ -43,21 +43,20 @@ export async function detail(request, url, env) {
     + EDIT_SCRIPT + '</body></html>';
   return new Response(html, { headers: { "content-type": "text/html;charset=utf-8" } });
 }
-// One collapsible block per season, with the current one open and watched episodes ticked.
+// One block per season, collapsed by default, with watched episodes ticked.
 async function seasonsHtml(env, id, all, mine) {
   // Specials (season 0) go last.
   const seasons = all.filter(s => Number.isInteger(s.season_number) && s.episode_count)
     .sort((a, b) => (a.season_number || 1000) - (b.season_number || 1000));
   if (!seasons.length) return "";
   const episodes = await episodesOf(env, id, seasons.map(s => s.season_number));
-  const open = mine ? mine.s : seasons[0].season_number;
   return seasons.map(s => {
     const n = s.season_number;
     const rows = (episodes.get(n) || []).map(ep => {
       const seen = mine && n > 0 && (n < mine.s || (n === mine.s && ep.episode_number <= mine.e));
       return "<li><span>" + (seen ? "✓ " : "") + esc(ep.episode_number) + ". " + esc(ep.name) + "</span><span>" + esc(ep.air_date) + "</span></li>";
     }).join("");
-    return "<details" + (n === open ? " open" : "") + "><summary>" + esc(s.name) + " <small>" + esc(s.episode_count) + " episodes</small></summary>"
+    return "<details><summary>" + esc(s.name) + " <small>" + esc(s.episode_count) + " episodes</small></summary>"
       + (rows ? "<ul>" + rows + "</ul>" : "<p>Episode titles are unavailable right now.</p>") + "</details>";
   }).join("");
 }

@@ -19,23 +19,23 @@ function entryHtml(x, back, full) {
   const range = x.first_e && x.first_e < x.e;
   const episode = x.e === null ? "" : (range ? "Episodes " + x.first_e + "–" : "Episode ") + x.e;
   const pos = [x.s === null ? "" : "Season " + x.s, episode].filter(Boolean).join(" · ");
-  const info = [x.watched, pos, x.rewatch ? "↻ Rewatch" : ""].filter(Boolean).join(" · ");
+  const date = [x.watched, x.rewatch ? "↻ Rewatch" : ""].filter(Boolean).join(" · ");
   return '<div class="entry">' + (full ? '<a href="/show/' + Number(x.tmdb) + '">' + image(x.poster) + "</a>" : "")
     + "<div>" + (full ? '<a href="/show/' + Number(x.tmdb) + '"><b>' + esc(x.name) + "</b></a><br>" : "")
-    + "<small>" + esc(info) + "</small>" + (x.note ? "<p>" + esc(x.note) + "</p>" : "")
+    + "<small>" + esc(date) + (pos ? "<br>" + esc(pos) : "") + "</small>" + (x.note ? "<p>" + esc(x.note) + "</p>" : "")
     + '<form method="post" action="/log"><input type="hidden" name="back" value="' + back + '"><input type="hidden" name="id" value="' + Number(x.id) + '"><button name="do" value="delete">Delete</button></form></div></div>';
 }
 export async function diarySection(request, env, tmdbId, mine) {
   const rows = (await env.DB.prepare("SELECT * FROM diary WHERE tmdb = ?1 ORDER BY watched DESC, id DESC LIMIT 100").bind(tmdbId).all()).results;
-  return "<details><summary>Diary</summary>"
+  return "<h2>Diary</h2>"
     + '<form method="post" action="/log" class="log" autocomplete="off"><input type="hidden" name="tmdb" value="' + tmdbId + '">'
     + '<input type="date" name="watched" aria-label="Date watched" value="' + today(request) + '" required>'
-    + '<label>Season <input type="number" name="s" min="0" max="999" value="' + (mine ? mine.s : "") + '"></label>'
-    + '<label>Episode <input type="number" name="e" min="0" max="9999" value="' + (mine ? mine.e : "") + '"></label>'
+    + '<div class="se"><label>Season <input type="number" name="s" min="0" max="999" value="' + (mine ? mine.s : "") + '"></label>'
+    + '<label>Episode <input type="number" name="e" min="0" max="9999" value="' + (mine ? mine.e : "") + '"></label></div>'
     + '<textarea name="note" rows="3" maxlength="1000" placeholder="Note (optional)" aria-label="Note"></textarea>'
     + '<label><input type="checkbox" name="rewatch" value="1"> Rewatch</label>'
     + '<button name="do" value="add">Log</button></form>'
-    + rows.map(x => entryHtml(x, "show", false)).join("") + "</details>" + DIARY_SCRIPT;
+    + rows.map(x => entryHtml(x, "show", false)).join("") + DIARY_SCRIPT;
 }
 export async function logEntry(request, env) {
   if (request.method !== "POST") return new Response("Method not allowed", { status: 405, headers: { allow: "POST" } });
