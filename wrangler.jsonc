@@ -2,6 +2,8 @@
   "name": "show-tracker",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": true,
   "routes": [{ "pattern": "st.lnknite.eu.org", "custom_domain": true }],
   "triggers": { "crons": ["0 */6 * * *"] },
   "d1_databases": [
