@@ -24,13 +24,20 @@ export async function detail(request, url, env) {
   if (owner) progress = mine ? controls(mine, seasonList(d), back, true) : addForm(Number(m[1]), "Plan to Watch", back, "+ Add to list");
   else if (mine) progress = '<p class="muted">' + esc(mine.status + " · Season " + mine.s + " · Episode " + mine.e) + "</p>";
   const img = (size, path) => "https://image.tmdb.org/t/p/" + size + path;
-  const facts = [(d.first_air_date || "").slice(0, 4), d.status, Number(d.vote_average) ? "★ " + Number(d.vote_average).toFixed(1) : ""].filter(Boolean).join(" · ");
+  const year = String(d.first_air_date || "").slice(0, 4);
+  const rating = Number(d.vote_average) ? "★ " + Number(d.vote_average).toFixed(1) : "";
+  const genres = list(d.genres).map(g => '<span class="chip">' + esc(g.name) + "</span>").join("");
   const seasons = await seasonsHtml(env, Number(m[1]), list(d.seasons), mine);
   const cast = list(d.credits && d.credits.cast).slice(0, 8).map(c => "<li><span>" + esc(c.name) + "</span><span>" + esc(c.character) + "</span></li>").join("");
   return page(d.name, BACK
     + (d.backdrop_path ? '<img class="backdrop" alt="" referrerpolicy="no-referrer" src="' + esc(img("w780", d.backdrop_path)) + '">' : "")
     + '<div class="head">' + image(d.poster_path)
-    + "<div><h1>" + esc(d.name) + '</h1><div class="muted">' + esc(facts) + '</div><div class="muted">' + esc(list(d.genres).map(g => g.name).join(", ")) + "</div>" + progress + "</div></div>"
+    + "<div><h1>" + esc(d.name) + "</h1>"
+    + (year ? '<div class="year">' + esc(year) + "</div>" : "")
+    + (rating ? '<div class="rating">' + rating + "</div>" : "")
+    + (genres ? '<div class="chips">' + genres + "</div>" : "")
+    + '<span class="badge">SERIES</span></div></div>'
+    + progress
     + "<p>" + esc(d.overview) + "</p>"
     + (owner ? await diarySection(request, env, Number(m[1]), mine) : "")
     + (seasons ? "<h2>Seasons</h2>" + seasons : "")
