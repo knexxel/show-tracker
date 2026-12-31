@@ -9,7 +9,7 @@ import { EDIT_SCRIPT } from "../client.js";
 export async function detail(request, url, env) {
   const m = url.pathname.match(/^\/show\/([0-9]{1,9})$/);
   if (!m) return null;
-  const r = await tmdb(env, "tv/" + m[1], { append_to_response: "credits" });
+  const r = await tmdb(env, "tv/" + m[1], { append_to_response: "credits,images" });
   if (!r.data || !r.data.name) return new Response("Could not load this show", { status: r.status === 404 ? 404 : 502 });
   const d = r.data;
   let mine, owner = false;
@@ -28,11 +28,17 @@ export async function detail(request, url, env) {
   const rating = Number(d.vote_average) ? "★ " + Number(d.vote_average).toFixed(1) : "";
   // The original broadcaster, as TMDB lists it first.
   const network = list(d.networks)[0];
+  // Alternate posters and backdrops, shown collapsed below the seasons.
+  const pick = items => list(items).filter(i => i.file_path).slice(0, 12);
+  const tag = (i, size, cls) => '<img class="' + cls + '" loading="lazy" alt="" referrerpolicy="no-referrer" src="' + esc(img(size, i.file_path)) + '">';
+  const posters = pick(d.images && d.images.posters), backdrops = pick(d.images && d.images.backdrops);
+  const imageCount = posters.length + backdrops.length;
+  const images = imageCount ? '<details><summary>Images <small>' + imageCount + '</small></summary><div class="gallery">'
+    + posters.map(i => tag(i, "w342", "art")).join("") + backdrops.map(i => tag(i, "w780", "art wide")).join("") + "</div></details>" : "";
   const genres = list(d.genres).map(g => '<span class="chip">' + esc(g.name) + "</span>").join("");
   const seasons = await seasonsHtml(env, Number(m[1]), list(d.seasons), mine);
   const cast = list(d.credits && d.credits.cast).slice(0, 8).map(c => "<li><span>" + esc(c.name) + "</span><span>" + esc(c.character) + "</span></li>").join("");
   return page(d.name, BACK
-    + (d.backdrop_path ? '<img class="backdrop" alt="" referrerpolicy="no-referrer" src="' + esc(img("w780", d.backdrop_path)) + '">' : "")
     + '<div class="head">' + image(d.poster_path)
     + "<div><h1>" + esc(d.name) + "</h1>"
     + (year ? '<div class="year">' + esc(year) + "</div>" : "")
@@ -43,6 +49,7 @@ export async function detail(request, url, env) {
     + "<p>" + esc(d.overview) + "</p>"
     + (owner ? await diarySection(request, env, Number(m[1]), mine) : "")
     + (seasons ? "<h2>Seasons</h2>" + seasons : "")
+    + images
     + (cast ? "<h2>Cast</h2><ul>" + cast + "</ul>" : "")
     + EDIT_SCRIPT);
 }

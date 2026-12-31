@@ -30,13 +30,15 @@ export const CSS = [
   ".head h1{font-size:1.4rem}.year{color:var(--muted);margin-top:.25rem}.rating{color:var(--star);font-weight:700;margin-top:.15rem}",
   ".chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.5rem}.chip{background:var(--line);color:var(--muted);border-radius:4px;padding:.1rem .5rem;font-size:.8125rem}",
   ".badge{display:inline-block;margin-top:.6rem;background:var(--accent);color:#fff;border-radius:4px;padding:.1rem .5rem;font-size:.75rem;font-weight:700}",
-  ".backdrop{display:block;width:100%;border-radius:8px}",
-  ".log{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}",
+    ".log{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}",
   ".log label{display:flex;align-items:center;gap:.4rem}input[type=checkbox]{min-height:0;margin:0}",
   ".log .se{display:flex;gap:1rem;width:100%}.log input[type=number]{width:5rem}.log textarea{width:100%}",
   "details{border-top:1px solid var(--line)}summary{padding:.6rem 0;font-weight:600}",
   "details+h2,.log+details{margin-top:1rem}",
   "ul{list-style:none;margin:0;padding:0}",
   "li{display:flex;justify-content:space-between;gap:1rem;border-top:1px solid var(--line);padding:.5rem 0}",
-  "li span+span{color:var(--muted);text-align:right;white-space:nowrap}"
+  "li span+span{color:var(--muted);text-align:right;white-space:nowrap}",
+  ".gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:.4rem;margin-top:.5rem}",
+  ".art{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;background:var(--line)}",
+  ".art.wide{aspect-ratio:16/9;grid-column:1/-1}"
 ].join("\n");
