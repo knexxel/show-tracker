@@ -26,6 +26,8 @@ export async function detail(request, url, env) {
   const img = (size, path) => "https://image.tmdb.org/t/p/" + size + path;
   const year = String(d.first_air_date || "").slice(0, 4);
   const rating = Number(d.vote_average) ? "★ " + Number(d.vote_average).toFixed(1) : "";
+  // The original broadcaster, as TMDB lists it first.
+  const network = list(d.networks)[0];
   const genres = list(d.genres).map(g => '<span class="chip">' + esc(g.name) + "</span>").join("");
   const seasons = await seasonsHtml(env, Number(m[1]), list(d.seasons), mine);
   const cast = list(d.credits && d.credits.cast).slice(0, 8).map(c => "<li><span>" + esc(c.name) + "</span><span>" + esc(c.character) + "</span></li>").join("");
@@ -36,7 +38,7 @@ export async function detail(request, url, env) {
     + (year ? '<div class="year">' + esc(year) + "</div>" : "")
     + (rating ? '<div class="rating">' + rating + "</div>" : "")
     + (genres ? '<div class="chips">' + genres + "</div>" : "")
-    + '<span class="badge">SERIES</span></div></div>'
+    + (network && network.name ? '<span class="badge">' + esc(network.name) + "</span>" : "") + "</div></div>"
     + progress
     + "<p>" + esc(d.overview) + "</p>"
     + (owner ? await diarySection(request, env, Number(m[1]), mine) : "")
