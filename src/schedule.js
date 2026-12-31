@@ -6,7 +6,7 @@ import { airKey, caughtUp, newer } from "./progress.js";
 export async function checkNewEpisodes(env, time) {
   const tracked = ((await readList(env)).shows || []).filter(x => x.tmdb);
   if (!tracked.length) return;
-  const start = tracked.length > 40 ? (Math.floor(time / 21600000) * 40) % tracked.length : 0;
+  const start = tracked.length > 40 ? (Math.floor(time / 86400000) * 40) % tracked.length : 0;
   const batch = tracked.slice(start).concat(tracked.slice(0, start)).slice(0, 40);
   const infos = new Map(await Promise.all(batch.map(async x => [x.id, await showInfo(env, x.tmdb)])));
   await saveList(env, all => {
@@ -17,7 +17,7 @@ export async function checkNewEpisodes(env, time) {
       if (!key) continue;
       const isNew = !!x.aired && newer(key, x.aired);
       if (x.aired !== key) { x.aired = key; changed = true; }
-      if (x.status === "Finished" && (!info.ended || !caughtUp(x, info))) { x.status = "Watching"; changed = true; }
+      if (x.status === "Finished" && !caughtUp(x, info)) { x.status = "On Hold"; changed = true; }
       if (isNew) { x.fresh = true; moved.push(x); }
     }
     for (const x of moved.reverse()) toTop(all, x);

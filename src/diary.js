@@ -6,7 +6,7 @@ import { infoFrom, tmdb } from "./tmdb.js";
 import { saveList, toTop } from "./list.js";
 import { caughtUp } from "./progress.js";
 
-function today(request) {
+export function today(request) {
   const format = zone => new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   try { return format((request.cf && request.cf.timezone) || "Asia/Kolkata"); } catch { return format("Asia/Kolkata"); }
 }

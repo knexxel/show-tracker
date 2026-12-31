@@ -5,6 +5,12 @@ export function caughtUp(x, info) {
   const season = info.seasons.find(y => y.n === x.s);
   return x.e >= (season ? Math.min(last.e, season.count) : last.e);
 }
+// A show can be marked Finished once it has ended or its latest season has fully aired.
+export function canFinish(info) {
+  if (info.ended) return true;
+  const season = info.last && info.seasons.find(y => y.n === info.last.s);
+  return !!season && info.last.e >= season.count;
+}
 // Applies one change to a show. Returns the episodes newly watched or un-watched.
 export function progress(x, action, value, info) {
   const before = { s: x.s, e: x.e };

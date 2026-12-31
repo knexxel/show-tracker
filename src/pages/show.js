@@ -3,9 +3,15 @@ import { isOwner } from "../auth.js";
 import { readList } from "../list.js";
 import { addForm, controls, esc, image } from "../ui.js";
 import { BACK, page } from "../layout.js";
-import { diarySection } from "../diary.js";
+import { diarySection, today } from "../diary.js";
 import { EDIT_SCRIPT } from "../client.js";
 
+// "Next episode in N days". Empty if there is no date or it has passed.
+export function nextIn(date, from) {
+  const days = date ? Math.round((Date.parse(date) - Date.parse(from)) / 86400000) : -1;
+  if (days < 0) return "";
+  return "Next episode " + (days === 0 ? "today" : days === 1 ? "tomorrow" : "in " + days + " days");
+}
 export async function detail(request, url, env) {
   const m = url.pathname.match(/^\/show\/([0-9]{1,9})$/);
   if (!m) return null;
@@ -38,6 +44,7 @@ export async function detail(request, url, env) {
   const genres = list(d.genres).map(g => '<span class="chip">' + esc(g.name) + "</span>").join("");
   const seasons = await seasonsHtml(env, Number(m[1]), list(d.seasons), mine);
   const cast = list(d.credits && d.credits.cast).slice(0, 8).map(c => "<li><span>" + esc(c.name) + "</span><span>" + esc(c.character) + "</span></li>").join("");
+  const next = nextIn(d.next_episode_to_air?.air_date, today(request));
   return page(d.name, BACK
     + '<div class="head">' + image(d.poster_path)
     + "<div><h1>" + esc(d.name) + "</h1>"
@@ -45,6 +52,7 @@ export async function detail(request, url, env) {
     + (rating ? '<div class="rating">' + rating + "</div>" : "")
     + (genres ? '<div class="chips">' + genres + "</div>" : "")
     + (network && network.name ? '<span class="badge">' + esc(network.name) + "</span>" : "") + "</div></div>"
+    + (next ? '<p class="muted">' + next + "</p>" : "")
     + progress
     + "<p>" + esc(d.overview) + "</p>"
     + (owner ? await diarySection(request, env, Number(m[1]), mine) : "")

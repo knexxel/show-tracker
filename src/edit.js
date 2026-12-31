@@ -2,7 +2,7 @@ import { readBody, redirect, sameOrigin } from "./http.js";
 import { isOwner } from "./auth.js";
 import { STATUSES, clean, readList, toTop } from "./list.js";
 import { infoFrom, showInfo, tmdb } from "./tmdb.js";
-import { airKey, progress } from "./progress.js";
+import { airKey, canFinish, progress } from "./progress.js";
 import { record } from "./diary.js";
 
 export async function edit(request, env) {
@@ -28,7 +28,7 @@ export async function edit(request, env) {
     const r = await tmdb(env, "tv/" + tmdbId, {});
     if (!r.data || !r.data.name) return new Response("Could not reach TMDB. Go back and try again.", { status: 502 });
     const addedInfo = infoFrom(r.data);
-    if (f.get("status") === "Finished" && !addedInfo.ended) return new Response("This show is still airing, so it can't be finished.", { status: 400 });
+    if (f.get("status") === "Finished" && !canFinish(addedInfo)) return new Response("This season is still airing, so it can't be finished.", { status: 400 });
     added = clean({ aired: airKey(addedInfo), id: Date.now(), tmdb: r.data.id, name: r.data.name, poster: r.data.poster_path, s: 1, e: 0, status: f.get("status") });
     if (added.status === "Finished" && addedInfo.last) { added.s = addedInfo.last.s; added.e = addedInfo.last.e; }
   }
@@ -49,7 +49,7 @@ export async function edit(request, env) {
     } else {
       if (info === undefined) info = x.tmdb ? await showInfo(env, x.tmdb) : null;
       if (!info && x.tmdb && action === "status" && value === "Finished") return new Response("Could not reach TMDB. Try again.", { status: 502 });
-      if (info && !info.ended && action === "status" && value === "Finished") return new Response("This show is still airing, so it can't be finished.", { status: 400 });
+      if (info && !canFinish(info) && action === "status" && value === "Finished") return new Response("This season is still airing, so it can't be finished.", { status: 400 });
       if (info && !x.aired) x.aired = airKey(info);
       const old = JSON.stringify(clean(x));
       change = progress(x, action, value, info);
