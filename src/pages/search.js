@@ -15,10 +15,10 @@ export async function searchPage(request, env) {
   const r = await tmdb(env, "search/tv", { query: q });
   if (!r.data) return new Response("Search failed. Go back and try again.", { status: 502 });
   const found = shows(r.data);
-  const have = new Set(((await readList(env)).shows || []).map(x => x.tmdb));
+  const have = new Map(((await readList(env)).shows || []).map(x => [x.tmdb, x.status]));
   const back = "search?q=" + encodeURIComponent(q);
   const items = found.map(x => '<li><a href="/show/' + Number(x.id) + '">' + (x.poster_path ? '<img alt="" src="https://image.tmdb.org/t/p/w185' + esc(x.poster_path) + '">' : '<span class="blank"></span>') + '</a><div><a href="/show/' + Number(x.id) + '"><b>' + esc(x.name) + '</b></a><div class="muted">' + esc(String(x.first_air_date || "").slice(0, 4)) + "</div>"
-    + (have.has(x.id) ? '<div class="act"><button disabled>In your list</button></div>' : addForm(x.id, "Watching", back, "+ Add")) + "</div></li>").join("");
+    + (have.has(x.id) ? '<div class="act"><button disabled>In ' + esc(have.get(x.id)) + '</button></div>' : addForm(x.id, "Watching", back, "Add")) + "</div></li>").join("");
   const page = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Search</title><style>'
     + ':root{--bg:#fafaf9;--fg:#1c1917;--muted:#78716c;--line:#e7e5e4}@media (prefers-color-scheme:dark){:root{--bg:#111110;--fg:#ededec;--muted:#8f8c87;--line:#2a2927}}'
     + 'body{margin:0 auto;max-width:34rem;padding:1.5rem 1rem;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}a{color:inherit;text-decoration:none}h1{font-size:1.25rem}.muted{color:var(--muted);font-size:.9rem}'

@@ -14,9 +14,15 @@ export async function tmdb(env, path, params) {
 export const list = v => (Array.isArray(v) ? v.filter(x => x && typeof x === "object") : []);
 export const shows = data => list(data.results).filter(x => Number.isInteger(x.id) && x.name);
 export const seasonList = d => list(d.seasons).filter(x => x.season_number > 0 && x.episode_count).map(x => ({ n: x.season_number, count: x.episode_count }));
-export async function seasonsOf(env, id) {
-  const r = await tmdb(env, "tv/" + id, {});
-  return r.data ? seasonList(r.data) : [];
+// Episodes for each season number. TMDB allows 20 seasons per request.
+export async function episodesOf(env, id, numbers) {
+  const found = new Map();
+  const chunks = [0, 20, 40].map(i => numbers.slice(i, i + 20)).filter(c => c.length);
+  await Promise.all(chunks.map(async chunk => {
+    const r = await tmdb(env, "tv/" + id, { append_to_response: chunk.map(n => "season/" + n).join(",") });
+    for (const n of chunk) if (r.data && r.data["season/" + n]) found.set(n, list(r.data["season/" + n].episodes));
+  }));
+  return found;
 }
 // Status rules. s and e are the last season and episode watched.
 export async function showInfo(env, id) {

@@ -3,7 +3,7 @@
 function editScript() {
   document.addEventListener("change", event => {
     const select = event.target.closest('form[action="/edit"] select');
-    if (!select) return;
+    if (!select || !select.form.elements.changed) return;
     select.form.elements.changed.value = select.name;
     select.form.requestSubmit();
   });
@@ -25,7 +25,9 @@ function editScript() {
       location.reload();
       return;
     }
-    const target = "/" + data.get("back");
+    // After adding from the front page, open the tab the show went to.
+    const added = data.get("do") === "add" && !data.get("back");
+    const target = "/" + (added ? "?tab=" + data.get("status").toLowerCase().replaceAll(" ", "-") : data.get("back"));
     if (location.pathname + location.search === target) location.reload();
     else location.replace(target);
   });

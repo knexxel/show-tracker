@@ -11,7 +11,8 @@ export function form(back, fields, inner, cls, id) {
     + inner + "</form>";
 }
 export function addForm(tmdbId, status, back, label) {
-  return form(back, { tmdb: tmdbId, status }, '<button name="do" value="add">' + label + "</button>", "act");
+  const inner = select("status", "Add as", STATUSES.map(v => [v, v]), status) + '<button name="do" value="add">' + label + "</button>";
+  return form(back, { tmdb: tmdbId }, inner, "act");
 }
 function select(name, label, options, current) {
   return '<select name="' + name + '" aria-label="' + esc(label) + '">'
@@ -22,15 +23,19 @@ function numbers(prefix, values, current) {
   return [...new Set(values.concat(current))].sort((a, b) => a - b).map(n => [prefix + n, n]);
 }
 const upTo = last => Array.from({ length: last }, (_, i) => i + 1);
-export function controls(x, seasons, back, onDetail) {
-  const now = seasons.find(y => y.n === x.s);
-  const seasonNumbers = seasons.length ? seasons.map(y => y.n) : upTo(Math.max(x.s + 3, 10));
-  const inner = select("s", "Season of " + x.name, numbers("S", seasonNumbers, x.s), x.s)
-    + select("e", "Episode of " + x.name, numbers("E", upTo(now ? now.count : Math.max(x.e + 10, 30)), x.e), x.e)
-    + '<button name="do" value="next">+ Ep</button>'
-    + (onDetail ? "" : '<span class="spacer"></span>')
-    + select("status", "Status of " + x.name, STATUSES.map(v => [v, v]), x.status)
-    + '<button name="do" value="remove" data-confirm="' + esc("Remove " + x.name + "?") + '" aria-label="' + esc("Remove " + x.name) + '">' + (onDetail ? "Remove" : "✕") + "</button>";
-  return form(back, { id: x.id, changed: "" }, inner, onDetail ? "act" : "row");
+// The list shows the short form; the show page shows every control.
+export function controls(x, seasons, back, full) {
+  const next = '<button name="do" value="next">+ Ep</button>';
+  const status = select("status", "Status of " + x.name, STATUSES.map(v => [v, v]), x.status);
+  let inner = next + status;
+  if (full) {
+    const now = seasons.find(y => y.n === x.s);
+    const seasonNumbers = seasons.length ? seasons.map(y => y.n) : upTo(Math.max(x.s + 3, 10));
+    inner = select("s", "Season of " + x.name, numbers("S", seasonNumbers, x.s), x.s)
+      + select("e", "Episode of " + x.name, numbers("E", upTo(now ? now.count : Math.max(x.e + 10, 30)), x.e), x.e)
+      + next + status
+      + '<button name="do" value="remove" data-confirm="' + esc("Remove " + x.name + "?") + '" aria-label="' + esc("Remove " + x.name) + '">Remove</button>';
+  }
+  return form(back, { id: x.id, changed: "" }, inner, "act");
 }
 export const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");

@@ -30,6 +30,7 @@ export async function edit(request, env) {
     const addedInfo = infoFrom(r.data);
     if (f.get("status") === "Finished" && !addedInfo.ended) return new Response("This show is still airing, so it can't be finished.", { status: 400 });
     added = clean({ aired: airKey(addedInfo), id: Date.now(), tmdb: r.data.id, name: r.data.name, poster: r.data.poster_path, s: 1, e: 0, status: f.get("status") });
+    if (added.status === "Finished" && addedInfo.last) { added.s = addedInfo.last.s; added.e = addedInfo.last.e; }
   }
 
   // Retry if the list changed between reading and writing.
