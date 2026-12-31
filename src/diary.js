@@ -1,4 +1,4 @@
-import { esc, image } from "./ui.js";
+import { esc, row } from "./ui.js";
 import { DIARY_SCRIPT } from "./client.js";
 import { readBody, redirect, sameOrigin } from "./http.js";
 import { isOwner } from "./auth.js";
@@ -20,10 +20,9 @@ function entryHtml(x, back, full) {
   const episode = x.e === null ? "" : (range ? "Episodes " + x.first_e + "–" : "Episode ") + x.e;
   const pos = [x.s === null ? "" : "Season " + x.s, episode].filter(Boolean).join(" · ");
   const date = [x.watched, x.rewatch ? "↻ Rewatch" : ""].filter(Boolean).join(" · ");
-  return '<div class="entry">' + (full ? '<a href="/show/' + Number(x.tmdb) + '">' + image(x.poster) + "</a>" : "")
-    + "<div>" + (full ? '<a href="/show/' + Number(x.tmdb) + '"><b>' + esc(x.name) + "</b></a><br>" : "")
-    + "<small>" + esc(date) + (pos ? "<br>" + esc(pos) : "") + "</small>" + (x.note ? "<p>" + esc(x.note) + "</p>" : "")
-    + '<form method="post" action="/log"><input type="hidden" name="back" value="' + back + '"><input type="hidden" name="id" value="' + Number(x.id) + '"><button name="do" value="delete">Delete</button></form></div></div>';
+  const details = "<br><small>" + esc(date) + (pos ? "<br>" + esc(pos) : "") + "</small>" + (x.note ? '<p class="note">' + esc(x.note) + "</p>" : "")
+    + '<form method="post" action="/log" class="act"><input type="hidden" name="back" value="' + back + '"><input type="hidden" name="id" value="' + Number(x.id) + '"><button name="do" value="delete">Delete</button></form>';
+  return full ? row("/show/" + Number(x.tmdb), x.poster, x.name, details) : '<div class="entry"><div>' + details.slice(4) + "</div></div>";
 }
 export async function diarySection(request, env, tmdbId, mine) {
   const rows = (await env.DB.prepare("SELECT * FROM diary WHERE tmdb = ?1 ORDER BY watched DESC, id DESC LIMIT 100").bind(tmdbId).all()).results;
@@ -35,7 +34,7 @@ export async function diarySection(request, env, tmdbId, mine) {
     + '<textarea name="note" rows="3" maxlength="1000" placeholder="Note (optional)" aria-label="Note"></textarea>'
     + '<label><input type="checkbox" name="rewatch" value="1"> Rewatch</label>'
     + '<button name="do" value="add">Log</button></form>'
-    + rows.map(x => entryHtml(x, "show", false)).join("") + DIARY_SCRIPT;
+    + (rows.length ? "<details><summary>Logs <small>" + rows.length + "</small></summary>" + rows.map(x => entryHtml(x, "show", false)).join("") + "</details>" : "") + DIARY_SCRIPT;
 }
 export async function logEntry(request, env) {
   if (request.method !== "POST") return new Response("Method not allowed", { status: 405, headers: { allow: "POST" } });
@@ -103,5 +102,5 @@ export async function diaryList(env, url) {
     items += entryHtml(x, "diary", true);
   }
   const pager = (page > 1 ? '<a href="/?tab=diary&page=' + (page - 1) + '">← Newer</a> ' : "") + (rows.length > 50 ? '<a href="/?tab=diary&page=' + (page + 1) + '">Older →</a>' : "");
-  return "<style>h2{font-size:1rem;margin:1rem 0 .3rem}</style>" + (items || "<p>No entries yet.</p>") + "<p>" + pager + "</p>" + DIARY_SCRIPT;
+  return (items || '<p class="muted">No entries yet.</p>') + "<p>" + pager + "</p>" + DIARY_SCRIPT;
 }

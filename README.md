@@ -8,7 +8,7 @@ A personal TV show tracker with a diary, running as a Cloudflare Worker with D1 
 - `src/progress.js`: status rules; `src/schedule.js`: new episode check
 - `src/list.js`, `src/tmdb.js`: stored list and TMDB calls
 - `src/auth.js`, `src/security.js`, `src/http.js`: login, headers and requests
-- `src/ui.js`, `src/styles.js`, `src/client.js`: HTML helpers, CSS and browser scripts
+- `src/layout.js`, `src/ui.js`, `src/styles.js`, `src/client.js`: page frame, HTML helpers, CSS and browser scripts
 - `schema.sql`: database tables
 - `wrangler.jsonc`: Cloudflare configuration
 
