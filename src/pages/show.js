@@ -48,8 +48,8 @@ export async function detail(request, url, env) {
     + progress
     + "<p>" + esc(d.overview) + "</p>"
     + (owner ? await diarySection(request, env, Number(m[1]), mine) : "")
-    + (seasons ? "<h2>Seasons</h2>" + seasons : "")
     + images
+    + (seasons ? "<h2>Seasons</h2>" + seasons : "")
     + (cast ? "<h2>Cast</h2><ul>" + cast + "</ul>" : "")
     + EDIT_SCRIPT);
 }
