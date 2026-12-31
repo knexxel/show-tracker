@@ -16,7 +16,9 @@ function validDate(v) {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v && v >= "1900-01-01" && v <= "2100-12-31";
 }
 function entryHtml(x, back, full) {
-  const pos = [x.s === null ? "" : "S" + x.s, x.e === null ? "" : "E" + (x.first_e && x.first_e < x.e ? x.first_e + "–" : "") + x.e].filter(Boolean).join(" ");
+  const range = x.first_e && x.first_e < x.e;
+  const episode = x.e === null ? "" : (range ? "Episodes " + x.first_e + "–" : "Episode ") + x.e;
+  const pos = [x.s === null ? "" : "Season " + x.s, episode].filter(Boolean).join(" · ");
   const info = [x.watched, pos, x.rewatch ? "↻ Rewatch" : ""].filter(Boolean).join(" · ");
   return '<div class="entry">' + (full ? '<a href="/show/' + Number(x.tmdb) + '">' + image(x.poster) + "</a>" : "")
     + "<div>" + (full ? '<a href="/show/' + Number(x.tmdb) + '"><b>' + esc(x.name) + "</b></a><br>" : "")
@@ -25,15 +27,15 @@ function entryHtml(x, back, full) {
 }
 export async function diarySection(request, env, tmdbId, mine) {
   const rows = (await env.DB.prepare("SELECT * FROM diary WHERE tmdb = ?1 ORDER BY watched DESC, id DESC LIMIT 100").bind(tmdbId).all()).results;
-  return "<h2>Diary</h2>"
+  return "<details><summary>Diary</summary>"
     + '<form method="post" action="/log" class="log" autocomplete="off"><input type="hidden" name="tmdb" value="' + tmdbId + '">'
     + '<input type="date" name="watched" aria-label="Date watched" value="' + today(request) + '" required>'
-    + '<input type="number" name="s" placeholder="Season" aria-label="Season" min="0" max="999" value="' + (mine ? mine.s : "") + '">'
-    + '<input type="number" name="e" placeholder="Episode" aria-label="Episode" min="0" max="9999" value="' + (mine ? mine.e : "") + '">'
+    + '<label>Season <input type="number" name="s" min="0" max="999" value="' + (mine ? mine.s : "") + '"></label>'
+    + '<label>Episode <input type="number" name="e" min="0" max="9999" value="' + (mine ? mine.e : "") + '"></label>'
     + '<textarea name="note" rows="3" maxlength="1000" placeholder="Note (optional)" aria-label="Note"></textarea>'
     + '<label><input type="checkbox" name="rewatch" value="1"> Rewatch</label>'
     + '<button name="do" value="add">Log</button></form>'
-    + rows.map(x => entryHtml(x, "show", false)).join("") + DIARY_SCRIPT;
+    + rows.map(x => entryHtml(x, "show", false)).join("") + "</details>" + DIARY_SCRIPT;
 }
 export async function logEntry(request, env) {
   if (request.method !== "POST") return new Response("Method not allowed", { status: 405, headers: { allow: "POST" } });

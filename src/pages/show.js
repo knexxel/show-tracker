@@ -37,8 +37,8 @@ export async function detail(request, url, env) {
     + '<div class="head">' + (d.poster_path ? '<img alt="" src="' + esc(img("w342", d.poster_path)) + '">' : "")
     + '<div><h1>' + esc(d.name) + '</h1><div class="muted">' + esc(facts) + '</div><div class="muted">' + esc(list(d.genres).map(g => g.name).join(", ")) + '</div><div id="edit">' + progress + '</div></div></div>'
     + '<p>' + esc(d.overview) + '</p>'
-    + (seasons ? "<h2>Seasons</h2>" + seasons : "")
     + (owner ? await diarySection(request, env, Number(m[1]), mine) : "")
+    + (seasons ? "<h2>Seasons</h2>" + seasons : "")
         + (cast ? "<h2>Cast</h2><ul>" + cast + "</ul>" : "")
     + EDIT_SCRIPT + '</body></html>';
   return new Response(html, { headers: { "content-type": "text/html;charset=utf-8" } });
