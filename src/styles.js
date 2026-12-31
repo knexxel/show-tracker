@@ -1,3 +1,4 @@
+
 // One stylesheet for every page.
 export const CSS = [
   ":root{color-scheme:light dark;--bg:#fafaf9;--fg:#1c1917;--muted:#78716c;--line:#e7e5e4;--accent:#e50914;--star:#a16207}",
@@ -5,6 +6,7 @@ export const CSS = [
   "*{box-sizing:border-box}",
   "body{margin:0 auto;max-width:34rem;padding:1.5rem 1rem;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}",
   "h1{font-size:1.25rem;line-height:1.3;margin:0 0 .75rem;overflow-wrap:anywhere}",
+  ".top h1{color:var(--accent)}",
   ".top h1,.head h1{margin:0}",
   "h2{font-size:1rem;margin:1.5rem 0 .5rem}",
   "a{color:inherit;text-decoration:none}",
