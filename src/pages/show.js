@@ -28,10 +28,9 @@ export async function detail(request, url, env) {
   const seasons = await seasonsHtml(env, Number(m[1]), list(d.seasons), mine);
   const cast = list(d.credits && d.credits.cast).slice(0, 8).map(c => "<li><span>" + esc(c.name) + "</span><span>" + esc(c.character) + "</span></li>").join("");
   return page(d.name, BACK
-    + (d.backdrop_path ? '<img class="backdrop" alt="" src="' + esc(img("w780", d.backdrop_path)) + '">' : "")
+    + (d.backdrop_path ? '<img class="backdrop" alt="" referrerpolicy="no-referrer" src="' + esc(img("w780", d.backdrop_path)) + '">' : "")
     + '<div class="head">' + image(d.poster_path)
-    + "<div><h1>" + esc(d.name) + '</h1><div class="muted">' + esc(facts) + '</div><div class="muted">' + esc(list(d.genres).map(g => g.name).join(", ")) + "</div></div></div>"
-    + progress
+    + "<div><h1>" + esc(d.name) + '</h1><div class="muted">' + esc(facts) + '</div><div class="muted">' + esc(list(d.genres).map(g => g.name).join(", ")) + "</div>" + progress + "</div></div>"
     + "<p>" + esc(d.overview) + "</p>"
     + (owner ? await diarySection(request, env, Number(m[1]), mine) : "")
     + (seasons ? "<h2>Seasons</h2>" + seasons : "")

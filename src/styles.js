@@ -26,7 +26,7 @@ export const CSS = [
   ".poster{display:block;flex:none;width:60px;height:90px;object-fit:cover;border-radius:6px;background:var(--line)}",
   ".act{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}",
   ".note{white-space:pre-wrap;margin:.25rem 0}",
-  ".head{display:flex;gap:1rem;margin-top:.75rem}.head .poster{width:100px;height:150px}",
+  ".head{display:flex;gap:.75rem;margin-top:.75rem}.head>div{flex:1;min-width:0}.head .act{gap:.4rem}.head select,.head button{padding-left:.35rem;padding-right:.35rem}.head .poster{width:100px;height:150px}",
   ".backdrop{display:block;width:100%;border-radius:8px}",
   ".log{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}",
   ".log label{display:flex;align-items:center;gap:.4rem}input[type=checkbox]{min-height:0;margin:0}",

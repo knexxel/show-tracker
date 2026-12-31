@@ -3,7 +3,7 @@ import { STATUSES } from "./list.js";
 export function esc(v) {
   return String(v == null ? "" : v).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 }
-export const image = path => (path ? '<img class="poster" alt="" src="https://image.tmdb.org/t/p/w185' + esc(path) + '">' : '<span class="poster"></span>');
+export const image = path => (path ? '<img class="poster" alt="" referrerpolicy="no-referrer" src="https://image.tmdb.org/t/p/w185' + esc(path) + '">' : '<span class="poster"></span>');
 // A poster beside details: used by the list, search, suggestions and diary.
 export function row(link, poster, name, details, id) {
   const open = link ? '<a href="' + link + '">' : "", close = link ? "</a>" : "";
