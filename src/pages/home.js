@@ -9,25 +9,27 @@ import { EDIT_SCRIPT, suggestScript } from "../client.js";
 
 export async function home(request, url, env) {
   const owner = await isOwner(request, env);
+  // The list is private: visitors only get the login link.
+  if (!owner) return page("Shows", '<div class="top"><h1>Shows</h1><a href="/login">Log in</a></div><p class="muted">Log in to see your shows.</p>');
   const saved = (await readList(env)).shows || [];
   const tab = STATUSES.find(s => slug(s) === url.searchParams.get("tab")) || "Watching";
-  const diaryTab = owner && url.searchParams.get("tab") === "diary";
+  const diaryTab = url.searchParams.get("tab") === "diary";
   const back = diaryTab ? "?tab=diary" : tab === "Watching" ? "" : "?tab=" + slug(tab);
   const visible = diaryTab ? [] : saved.filter(x => x.status === tab);
   const items = visible.map(x => {
     const at = x.e ? "Season " + x.s + " · Episode " + x.e : "Not started";
     // Shows without a show page keep every control here.
     return row(x.tmdb ? "/show/" + x.tmdb : "", x.poster, x.name,
-      "<br><small>" + at + (x.fresh ? " · New episodes" : "") + "</small>" + (owner ? controls(x, [], back, !x.tmdb) : ""), "s" + x.id);
+      "<br><small>" + at + (x.fresh ? " · New episodes" : "") + "</small>" + controls(x, [], back, !x.tmdb), "s" + x.id);
   }).join("");
   const tabs = STATUSES.map(s => '<a href="/' + (s === "Watching" ? "" : "?tab=" + slug(s)) + '"' + (s === tab && !diaryTab ? ' aria-current="page"' : "") + ">" + s + "</a>").join("")
-    + (owner ? '<a href="/?tab=diary"' + (diaryTab ? ' aria-current="page"' : "") + ">Diary</a>" : "");
-  const account = owner ? '<form method="post" action="/logout"><button class="plain">Log out</button></form>' : '<a href="/login">Log in</a>';
-  const search = owner ? '<form id="add" class="bar" method="get" action="/search"><input id="name" name="q" placeholder="Search shows" aria-label="Show name" required maxlength="100" autocomplete="off"><button>Search</button></form><div id="results"></div>' : "";
+    + '<a href="/?tab=diary"' + (diaryTab ? ' aria-current="page"' : "") + ">Diary</a>";
+  const account = '<form method="post" action="/logout"><button class="plain">Log out</button></form>';
+  const search = '<form id="add" class="bar" method="get" action="/search"><input id="name" name="q" placeholder="Search shows" aria-label="Show name" required maxlength="100" autocomplete="off"><button>Search</button></form><div id="results"></div>';
   return page("Shows", '<div class="top"><h1>Shows</h1>' + account + "</div>" + search
     + "<nav>" + tabs + "</nav>"
     + (diaryTab ? await diaryList(env, url) : items || '<p class="muted">Nothing here yet.</p>')
-    + (owner ? EDIT_SCRIPT + "<script>(" + suggestScript.toString() + ")()</script>" : ""));
+    + EDIT_SCRIPT + "<script>(" + suggestScript.toString() + ")()</script>");
 }
 export async function suggest(request, url, env) {
   if (!(await isOwner(request, env))) return new Response("Log in first", { status: 401 });

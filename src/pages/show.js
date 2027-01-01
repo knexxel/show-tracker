@@ -21,14 +21,13 @@ export async function detail(request, url, env) {
   let mine, owner = false;
   try {
     owner = await isOwner(request, env);
-    mine = ((await readList(env)).shows || []).find(x => x.tmdb === Number(m[1]));
+    if (owner) mine = ((await readList(env)).shows || []).find(x => x.tmdb === Number(m[1]));
   } catch (error) {
     console.error(error);
   }
   const back = "show/" + Number(m[1]);
   let progress = "";
   if (owner) progress = mine ? controls(mine, seasonList(d), back, true) : addForm(Number(m[1]), "Plan to Watch", back, "Add");
-  else if (mine) progress = '<p class="muted">' + esc(mine.status + " · Season " + mine.s + " · Episode " + mine.e) + "</p>";
   const img = (size, path) => "https://image.tmdb.org/t/p/" + size + path;
   const year = String(d.first_air_date || "").slice(0, 4);
   const rating = Number(d.vote_average) ? "★ " + Number(d.vote_average).toFixed(1) : "";
