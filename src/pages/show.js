@@ -72,7 +72,9 @@ async function seasonsHtml(env, id, all, mine) {
     const n = s.season_number;
     const rows = (episodes.get(n) || []).map(ep => {
       const seen = mine && n > 0 && (n < mine.s || (n === mine.s && ep.episode_number <= mine.e));
-      return "<li><span>" + (seen ? "✓ " : "") + esc(ep.episode_number) + ". " + esc(ep.name) + "</span><span>" + esc(ep.air_date) + "</span></li>";
+      // TMDB leaves the runtime empty for some episodes.
+      const meta = [ep.air_date, ep.runtime > 0 ? ep.runtime + " min" : ""].filter(Boolean).join(" · ");
+      return "<li><span>" + (seen ? "✓ " : "") + esc(ep.episode_number) + ". " + esc(ep.name) + "</span><span>" + esc(meta) + "</span></li>";
     }).join("");
     return "<details><summary>" + esc(s.name) + " <small>" + esc(s.episode_count) + " episodes</small></summary>"
       + (rows ? "<ul>" + rows + "</ul>" : "<p>Episode titles are unavailable right now.</p>") + "</details>";
